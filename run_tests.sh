@@ -3,6 +3,7 @@ set -euo pipefail
 
 SUITES=(
     "rv32ui-p-*"
+    "rv32um-p-*"
 )
 
 EMU="${EMU:-./rv32im}"

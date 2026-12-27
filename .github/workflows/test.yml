@@ -22,14 +22,16 @@ jobs:
       - name: Build emulator
         run: make
 
-      - name: Clone and build rv32ui-p tests
+      - name: Clone and build riscv-tests
         run: |
           git clone --recursive https://github.com/riscv-software-src/riscv-tests.git
           cd riscv-tests
           autoconf
           ./configure
           cd isa
-          make -k XLEN=32 $(ls rv32ui/*.S | xargs -n1 basename | sed 's|\.S$||' | sed 's|^|rv32ui-p-|')
+          make -k XLEN=32 \
+            $(ls rv32ui/*.S | xargs -n1 basename | sed 's|\.S$||' | sed 's|^|rv32ui-p-|') \
+            $(ls rv32um/*.S | xargs -n1 basename | sed 's|\.S$||' | sed 's|^|rv32um-p-|')
 
       - name: Run test suite
         run: ./run_tests.sh

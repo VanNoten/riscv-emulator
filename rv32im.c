@@ -86,14 +86,84 @@ void exec_op(CPU* cpu, uint32_t inst) {
     uint32_t b = cpu->regs[rs2];
 
     switch (funct3) {
-        case 0x0: cpu->regs[rd] = (funct7 == 0x0) ?  (a + b) : (a - b); break;                      // ADD, SUB
-        case 0x1: cpu->regs[rd] = a << (b & 0x1F); break;                                           // SLL
-        case 0x2: cpu->regs[rd] = (int32_t)a < (int32_t)b ? 1U : 0U; break;                         // SLT
-        case 0x3: cpu->regs[rd] = a < b ? 1U : 0U; break;                                           // SLT
-        case 0x4: cpu->regs[rd] = a ^ b; break;                                                     // XOR
-        case 0x5: cpu->regs[rd] = (funct7 == 0x0) ? a >> (b & 0x1F) : sra32(a, b & 0x1F); break;    // SRL, SRA
-        case 0x6: cpu->regs[rd] = a | b; break;                                                     // OR
-        case 0x7: cpu->regs[rd] = a & b; break;                                                     // AND
+        case 0x0: {
+            switch (funct7) {
+                case 0x0:  cpu->regs[rd] = (a + b); break;     // ADD
+                case 0x01:  cpu->regs[rd] = (a * b); break;    // MUL
+                case 0x20: cpu->regs[rd] = (a - b); break;     // SUB
+            }
+            break;
+        }
+        case 0x1: {
+            switch (funct7) {
+                case 0x0: cpu->regs[rd] = a << (b & 0x1F); break;                                               // SLL
+                case 0x1: cpu->regs[rd] = (uint32_t)(((int64_t)(int32_t)a * (int64_t)(int32_t)b) >> 32); break; //MULH
+            }
+            break;
+        }
+        case 0x2: {
+            switch (funct7) {
+                case 0x0: cpu->regs[rd] = (int32_t)a < (int32_t)b ? 1U : 0U; break;                                 // SLT
+                case 0x1: cpu->regs[rd] = (uint32_t)((uint64_t)((int64_t)(int32_t)a * (int64_t)b) >> 32); break;    //MULSU
+            }
+            break;
+        }
+        case 0x3: {
+            switch (funct7) {
+                case 0x0: cpu->regs[rd] = a < b ? 1U : 0U; break;                               // SLTU
+                case 0x1: cpu->regs[rd] = (uint32_t)(((uint64_t)a * (uint64_t)b) >> 32); break; // MULHU
+            }
+            break;
+        }
+        case 0x4: {
+            switch (funct7) {
+                case 0x0: cpu->regs[rd] = a ^ b; break; // XOR
+                case 0x1:                               // DIV
+                    if (b == 0) {
+                        cpu->regs[rd] = 0xFFFFFFFF;
+                    } else if (a == 0x80000000U && b == 0xFFFFFFFFU) {
+                        cpu->regs[rd] = 0x80000000U;
+                    } else {
+                        cpu->regs[rd] = (uint32_t)((int32_t)a / (int32_t)b);
+                    }
+                    break;
+            }
+            break;
+        }
+        case 0x5: {
+            switch (funct7) {
+                case 0x0: cpu->regs[rd] = a >> (b & 0x1F); break;       // SRL
+                case 0x1:                                               // DIVU
+                    cpu->regs[rd] = (b == 0) ? 0xFFFFFFFFU : (a / b);
+                    break;
+                case 0x20: cpu->regs[rd] = sra32(a, b & 0x1F); break;   // SRA
+            }
+            break;
+        }
+        case 0x6: {
+            switch (funct7) {
+                case 0x0: cpu->regs[rd] = a | b; break; // OR
+                case 0x1:                               // REM
+                    if (b == 0) {
+                        cpu->regs[rd] = a;
+                    } else if (a == 0x80000000U && b == 0xFFFFFFFFU) {
+                        cpu->regs[rd] = 0;
+                    } else {
+                        cpu->regs[rd] = (uint32_t)((int32_t)a % (int32_t)b);
+                    }
+                    break;
+            }
+            break;
+        }
+        case 0x7: {
+            switch (funct7) {
+                case 0x0: cpu->regs[rd] = a & b; break; // AND
+                case 0x1:                               // REMU
+                    cpu->regs[rd] = (b == 0) ? a : (a % b);
+                    break;
+            }
+            break;
+        }
     }
 }
 
