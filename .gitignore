@@ -1,0 +1,6 @@
+rv32i
+*.o
+*.bin
+*.elf
+*.d
+riscv-tests/
