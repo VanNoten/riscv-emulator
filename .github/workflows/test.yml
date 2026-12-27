@@ -31,7 +31,8 @@ jobs:
           cd isa
           make -k XLEN=32 \
             $(ls rv32ui/*.S | xargs -n1 basename | sed 's|\.S$||' | sed 's|^|rv32ui-p-|') \
-            $(ls rv32um/*.S | xargs -n1 basename | sed 's|\.S$||' | sed 's|^|rv32um-p-|')
+            $(ls rv32um/*.S | xargs -n1 basename | sed 's|\.S$||' | sed 's|^|rv32um-p-|') \
+            $(ls rv32mi/*.S | xargs -n1 basename | sed 's|\.S$||' | sed 's|^|rv32mi-p-|')
 
       - name: Run test suite
         run: ./run_tests.sh

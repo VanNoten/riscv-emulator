@@ -4,6 +4,7 @@ set -euo pipefail
 SUITES=(
     "rv32ui-p-*"
     "rv32um-p-*"
+    "rv32mi-p-csr"
 )
 
 EMU="${EMU:-./rv32im}"
@@ -23,7 +24,7 @@ FAILED=0
 
 for pattern in "${SUITES[@]}"; do
     for test_file in "$ISA_DIR"/$pattern; do
-        [[ ! -f "$test_file" || "$test_file" == *.d ]] && continue
+        [[ ! -f "$test_file" || "$test_file" == *.d || "$test_file" == *.dump ]] && continue
 
         name=$(basename "$test_file")
         "$OBJCOPY" -O binary "$test_file" /tmp/rv32im_test.bin
