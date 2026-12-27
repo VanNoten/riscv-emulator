@@ -5,7 +5,7 @@ SUITES=(
     "rv32ui-p-*"
 )
 
-EMU="${EMU:-./rv32i}"
+EMU="${EMU:-./rv32im}"
 ISA_DIR="${ISA_DIR:-riscv-tests/isa}"
 
 if command -v llvm-objcopy >/dev/null 2>&1; then
@@ -25,9 +25,9 @@ for pattern in "${SUITES[@]}"; do
         [[ ! -f "$test_file" || "$test_file" == *.d ]] && continue
 
         name=$(basename "$test_file")
-        "$OBJCOPY" -O binary "$test_file" /tmp/rv32i_test.bin
+        "$OBJCOPY" -O binary "$test_file" /tmp/rv32im_test.bin
 
-        out=$("$EMU" /tmp/rv32i_test.bin 2>&1 || true)
+        out=$("$EMU" /tmp/rv32im_test.bin 2>&1 || true)
         if echo "$out" | grep -q "code 0"; then
             echo "PASS: $name"
             PASSED=$((PASSED + 1))
@@ -38,7 +38,7 @@ for pattern in "${SUITES[@]}"; do
     done
 done
 
-rm -f /tmp/rv32i_test.bin
+rm -f /tmp/rv32im_test.bin
 
 echo "-----------------------------"
 echo "Passed: $PASSED | Failed: $FAILED"

@@ -1,8 +1,8 @@
 CC = gcc
 CFLAGS = -Wall -Wextra -O2
 
-rv32i: rv32i.c
-	$(CC) $(CFLAGS) -o rv32i rv32i.c
+rv32im: rv32im.c
+	$(CC) $(CFLAGS) -o rv32im rv32im.c
 
 clean:
-	rm -f rv32i *.o *.bin *.elf
+	rm -f rv32im *.o *.bin *.elf
